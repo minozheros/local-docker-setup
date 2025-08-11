@@ -1,0 +1,26 @@
+services:
+  app:
+    image: erikvl87/languagetool
+    restart: always
+    expose:
+      - 8010
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik_exposed"
+      - "traefik.http.routers.languagetool-app.rule=Host(`languagetool.local`)"
+      - "traefik.http.routers.languagetool-app.entrypoints=websecure"
+      - "traefik.http.routers.languagetool-app.tls=true"
+      - "traefik.http.routers.languagetool-app.tls.certresolver=step-ca"
+    environment:
+        - langtool_languageModel=/ngrams  # OPTIONAL: Using ngrams date
+        - Java_Xms=256m
+        - Java_Xmx=1g
+    volumes:
+        - ./ngrams:/ngrams
+    networks:
+      - traefik_exposed
+
+networks:
+  traefik_exposed:
+    external: true
+
